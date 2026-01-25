@@ -20,10 +20,17 @@ spec:
         imagePullPolicy: Never
         ports:
         - containerPort: 3002
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
         env:
         - name: DB_HOST
           value: mysql-service
-        - name: DB_product
+        - name: DB_USER
           value: root
         - name: DB_PASSWORD
           value: password
@@ -67,4 +74,4 @@ spec:
       name: cpu
       target:
         type: Utilization
-        averageUtilization: 25 
+        averageUtilization: 85

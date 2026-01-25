@@ -142,4 +142,9 @@ spec:
         averageUtilization: 85
 
 
-# // k3d image import user-service:latest product-service:latest order-service:latest -c mycluster
+# To import images into this k3s setup, use:
+# docker save user-service:latest product-service:latest order-service:latest -o images.tar
+# docker cp images.tar k3s-server-1:/images.tar
+# docker exec k3s-server-1 ctr -n k8s.io images import /images.tar
+
+# export KUBECONFIG=$(pwd)/k8s/kubeconfig.yaml
