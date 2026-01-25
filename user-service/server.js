@@ -61,12 +61,12 @@ async function initDB() {
   try {
     db = await mysql.createConnection(dbConfig);
     console.log('Connected to MySQL database');
-    
+
     // Create users table
     await db.execute(`
       CREATE TABLE IF NOT EXISTS users (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
+        username VARCHAR(255) NOT NULL,
         email VARCHAR(255) UNIQUE NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
@@ -93,12 +93,18 @@ app.get('/users', async (req, res) => {
 
 app.post('/users', async (req, res) => {
   try {
-    const { name, email } = req.body;
+    const { username, email } = req.body; // Matches JSON key in CURL
+
+    // Check if variables are undefined before query
+    if (!username || !email) {
+      return res.status(400).json({ error: "Missing username or email in request body" });
+    }
+
     const [result] = await db.execute(
-      'INSERT INTO users (name, email) VALUES (?, ?)',
-      [name, email]
+      'INSERT INTO users (username, email) VALUES (?, ?)', // Column name 'username'
+      [username, email]
     );
-    res.status(201).json({ id: result.insertId, name, email });
+    res.status(201).json({ id: result.insertId, username, email });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

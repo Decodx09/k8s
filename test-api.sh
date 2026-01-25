@@ -12,7 +12,7 @@ sleep 5
 echo "Creating a user..."
 curl -X POST http://localhost:8080/users \
   -H "Content-Type: application/json" \
-  -d '{"name": "John Doe", "email": "john@example.com"}'
+  -d '{"username": "John Doe", "email": "john@example.com"}'
 
 echo -e "\n\nGetting products..."
 curl http://localhost:3002/products
