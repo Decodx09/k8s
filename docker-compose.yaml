@@ -3,7 +3,6 @@ version: '3.8'
 networks:
   microservices-net:
     driver: bridge
-net
 volumes:
   mysql_data:
   grafana_data:

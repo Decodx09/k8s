@@ -4,14 +4,11 @@ metadata:
   name: user-service
   namespace: microservices
 spec:
-  replicas: 2 #increased it to 2 for High Availability
+  replicas: 2
+  #  rolling update strategy
   
-  # 1. STRATEGY: Zero-downtime configuration
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1        # Spin up 1 new pod before deleting old
-      maxUnavailable: 0  # Ensure 100% capacity during update
+    type: Recreate 
       
   selector:
     matchLabels:
@@ -22,29 +19,61 @@ spec:
         app: user-service
     spec:
       serviceAccountName: app-service-account
+
+      # requiredDuringSchedulingIgnoredDuringExecution:
+      # - labelSelector:
+      #     matchExpressions:
+      #     - key: app
+      #       operator: In
+      #       values:
+      #       - user-service
+      #   topologyKey: kubernetes.io/hostname
+
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution: 
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - user-service
+              topologyKey: kubernetes.io/hostname
+
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 50
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - mysql
+              topologyKey: kubernetes.io/hostname
+
       containers:
       - name: user-service
-        image: user-service:latest # PRO TIP: Use specific tags (v1, v2) in prod, not 'latest'
-        
-        # 2. EKS FIX: 'Never' only works locally. EKS needs to pull from ECR/DockerHub.
-        imagePullPolicy: Always 
+        image: user-service:latest
+        imagePullPolicy:  IfNotPresent 
         
         ports:
         - containerPort: 3001
         
-        # 3. HPA REQUIREMENT: HPA cannot calculate 25% utilization without a base request value.
         resources:
           requests:
-            cpu: "100m"   # Baseline for HPA calculation
+            cpu: "100m"   
             memory: "128Mi"
           limits:
-            cpu: "500m"   # Cap to prevent noisy neighbor issues
+            cpu: "500m"   
             memory: "256Mi"
 
         # 4. TRAFFIC SAFETY: Don't send traffic until app is ready
         readinessProbe:
           httpGet:
-            path: / # Change this to your health check endpoint (e.g., /health)
+            path: /health
             port: 3001
           initialDelaySeconds: 5
           periodSeconds: 10
@@ -52,7 +81,7 @@ spec:
         # 5. AUTO-HEALING: Restart pod if it deadlocks
         livenessProbe:
           httpGet:
-            path: /
+            path: /health
             port: 3001
           initialDelaySeconds: 15
           periodSeconds: 20
@@ -110,4 +139,7 @@ spec:
       name: cpu
       target:
         type: Utilization
-        averageUtilization: 25 
+        averageUtilization: 85
+
+
+# // k3d image import user-service:latest product-service:latest order-service:latest -c mycluster
