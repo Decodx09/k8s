@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -67,11 +68,11 @@ spec:
     kind: Deployment
     name: order-service 
   minReplicas: 1
-  maxReplicas: 5 
+  maxReplicas: 1
   metrics:
   - type: Resource
     resource:
       name: cpu
       target:
         type: Utilization
-        averageUtilization: 25 
+        averageUtilization: 85

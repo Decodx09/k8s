@@ -5,6 +5,6 @@ while true; do
   curl -X POST \
     -H "Content-Type: application/json" \
     -d '{"username":"loadtest", "email":"test@example.com"}' \
-    http://localhost:8080/users
+    http://localhost:3001/users
   echo 
 done

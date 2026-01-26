@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8,7 +9,10 @@ spec:
   #  rolling update strategy
   
   strategy:
-    type: Recreate 
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1 
       
   selector:
     matchLabels:
@@ -139,7 +143,7 @@ spec:
       name: cpu
       target:
         type: Utilization
-        averageUtilization: 85
+        averageUtilization: 99
 
 
 # To import images into this k3s setup, use:
@@ -148,3 +152,9 @@ spec:
 # docker exec k3s-server-1 ctr -n k8s.io images import /images.tar
 
 # export KUBECONFIG=$(pwd)/k8s/kubeconfig.yaml
+
+
+# echo "export KUBECONFIG=/Users/shivansh/Desktop/Kubernetes/k8s/kubeconfig.yaml" >> ~/.zshrc
+# source ~/.zshrc
+
+# KUBECONFIG=/Users/shivansh/Desktop/Kubernetes/k8s/kubeconfig.yaml k9s
