@@ -102,7 +102,6 @@ kubectl apply -f k8s/order-service-deployment.yaml
 ```
 
 ---
-
 ## 📊 Step 5: Verification & Monitoring
 You can use **k9s** specifically with your config:
 
@@ -133,3 +132,35 @@ KUBECONFIG=k8s/kubeconfig.yaml k9s
 **3. Pods scaling up to 2 replicas immediately**
 - **Cause:** `averageUtilization` in HPA is too low (e.g., 25%).
 - **Fix:** Increase target in HPA yaml to 85% or 90%.
+
+---
+
+## 🐙 Step 6: Argo CD
+Argo CD has been installed in the `argocd` namespace.
+
+**1. Access the UI:**
+```bash
+kubectl port-forward svc/argocd-server -n argocd 8080:443
+```
+Now open [https://localhost:8080](https://localhost:8080) (Accept the self-signed certificate warning).
+
+**2. Login Credentials:**
+- **Username:** `admin`
+- **Password:** Retrieve it with this command:
+  ```bash
+  kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+  ```
+
+**3. Deploy the Application:**
+For Argo CD to see your code, it must be pushed to your Git repository.
+```bash
+# 1. Push your changes
+git add .
+git commit -m "Add Argo CD app config"
+git push origin feature/branch
+
+# 2. Create the App in Argo CD
+kubectl apply -f k8s/argocd-app.yaml
+```
+You should now see the "microservices-app" appearing in the Argo CD UI!
+
