@@ -87,3 +87,4 @@ dist/
 .DS_Store
 Thumbs.db
 k8s/kubeconfig.yaml
+istio-*
