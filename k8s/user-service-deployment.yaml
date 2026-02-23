@@ -153,8 +153,9 @@ spec:
 
 # export KUBECONFIG=$(pwd)/k8s/kubeconfig.yaml
 
-
 # echo "export KUBECONFIG=/Users/shivansh/Desktop/Kubernetes/k8s/kubeconfig.yaml" >> ~/.zshrc
 # source ~/.zshrc
 
 # KUBECONFIG=/Users/shivansh/Desktop/Kubernetes/k8s/kubeconfig.yaml k9s
+
+# kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d && echo ""

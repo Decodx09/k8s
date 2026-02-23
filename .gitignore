@@ -86,3 +86,5 @@ dist/
 # OS files
 .DS_Store
 Thumbs.db
+k8s/kubeconfig.yaml
+istio-*
